@@ -2,7 +2,7 @@ name: Release
 on: [workflow_dispatch] # Manual trigger
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -25,10 +25,10 @@ jobs:
         run: chmod +x ./gradlew
       - name: Execute Gradle build
         run: ./gradlew build
-      - name: Publish mods
-        run: ./gradlew publishMods
-        env:
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sable-neoforge
+          path: |
+            neoforge/build/libs/*.jar
+            !neoforge/build/libs/*-sources.jar
