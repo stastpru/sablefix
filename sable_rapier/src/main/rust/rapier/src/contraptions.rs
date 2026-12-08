@@ -154,29 +154,7 @@ pub extern "system" fn Java_dev_ryanhcode_sable_physics_impl_rapier_Rapier3D_set
             translation,
         };
 
-        if let Some(mount_handle) = info.static_mount {
-            let mut rb = sim_data.rigid_body_set.get_mut(mount_handle).expect("Kinematic mount body not found");
-            
-            // Wake up the kinematic body to ensure it's not sleeping
-            rb.wake_up(true);
-            
-            rb.set_next_kinematic_position(isometry);
-            
-            if let Some(velocities) = info.fake_velocities {
-                rb.set_linvel(velocities.linvel);
-                rb.set_angvel(velocities.angvel);
-            }
-        } else {
-            collider.unwrap().set_position_wrt_parent(isometry);
-        }
-
-        info.center_of_mass = Some(DVec3::new(
-            center_of_mass_arr[0],
-            center_of_mass_arr[1],
-            center_of_mass_arr[2],
-        ));
-
-        info.fake_velocities = Some(RigidBodyVelocity::new(
+        let new_velocity = RigidBodyVelocity::new(
             Vec3::new(
                 velocities_arr[0] as Real,
                 velocities_arr[1] as Real,
@@ -187,7 +165,28 @@ pub extern "system" fn Java_dev_ryanhcode_sable_physics_impl_rapier_Rapier3D_set
                 velocities_arr[4] as Real,
                 velocities_arr[5] as Real,
             ),
+        );
+
+        if let Some(mount_handle) = info.static_mount {
+            let mut rb = sim_data.rigid_body_set.get_mut(mount_handle).expect("Kinematic mount body not found");
+            
+            // Wake up the kinematic body to ensure it's not sleeping
+            rb.wake_up(true);
+            
+            rb.set_next_kinematic_position(isometry);
+            rb.set_linvel(new_velocity.linvel);
+            rb.set_angvel(new_velocity.angvel);
+        } else {
+            collider.unwrap().set_position_wrt_parent(isometry);
+        }
+
+        info.center_of_mass = Some(DVec3::new(
+            center_of_mass_arr[0],
+            center_of_mass_arr[1],
+            center_of_mass_arr[2],
         ));
+
+        info.fake_velocities = Some(new_velocity);
     })
 }
 

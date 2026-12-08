@@ -610,25 +610,18 @@ public class RapierPhysicsPipeline implements PhysicsPipeline {
 
         pos.sub(parentCenterOfMass);
 
-        if (
-                pos.distanceSquared(trackedContraption.lastUploadedPosition()) > DISTANCE_THRESHOLD * DISTANCE_THRESHOLD ||
-                        linVel.distanceSquared(trackedContraption.lastUploadedLinVel()) > DISTANCE_THRESHOLD * DISTANCE_THRESHOLD ||
-                        angVel.distanceSquared(trackedContraption.lastUploadedAngVel()) > DISTANCE_THRESHOLD * DISTANCE_THRESHOLD ||
-                        rot.div(trackedContraption.lastUploadedOrientation(), new Quaterniond()).angle() > ANGULAR_THRESHOLD * ANGULAR_THRESHOLD
-        ) {
-            final MassTracker massTracker = contraption.sable$getMassTracker();
-            final Vector3dc centerOfMass = massTracker.getCenterOfMass();
+        final MassTracker massTracker = contraption.sable$getMassTracker();
+        final Vector3dc centerOfMass = massTracker.getCenterOfMass();
 
-            final double[] centerOfMassArray = new double[]{centerOfMass.x(), centerOfMass.y(), centerOfMass.z()};
-            final double[] poseArray = {pos.x(), pos.y(), pos.z(), rot.x(), rot.y(), rot.z(), rot.w()};
-            final double[] velocityArray = {linVel.x(), linVel.y(), linVel.z(), angVel.x(), angVel.y(), angVel.z()};
-            Rapier3D.setKinematicContraptionTransform(this.scene.handle(), trackedContraption.id(), centerOfMassArray, poseArray, velocityArray);
+        final double[] centerOfMassArray = new double[]{centerOfMass.x(), centerOfMass.y(), centerOfMass.z()};
+        final double[] poseArray = {pos.x(), pos.y(), pos.z(), rot.x(), rot.y(), rot.z(), rot.w()};
+        final double[] velocityArray = {linVel.x(), linVel.y(), linVel.z(), angVel.x(), angVel.y(), angVel.z()};
+        Rapier3D.setKinematicContraptionTransform(this.scene.handle(), trackedContraption.id(), centerOfMassArray, poseArray, velocityArray);
 
-            trackedContraption.lastUploadedPosition().set(pos);
-            trackedContraption.lastUploadedLinVel().set(linVel);
-            trackedContraption.lastUploadedAngVel().set(angVel);
-            trackedContraption.lastUploadedOrientation().set(rot);
-        }
+        trackedContraption.lastUploadedPosition().set(pos);
+        trackedContraption.lastUploadedLinVel().set(linVel);
+        trackedContraption.lastUploadedAngVel().set(angVel);
+        trackedContraption.lastUploadedOrientation().set(rot);
     }
 
     private void processCollisionEffects() {
