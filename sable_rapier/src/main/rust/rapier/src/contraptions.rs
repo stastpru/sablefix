@@ -154,20 +154,21 @@ pub extern "system" fn Java_dev_ryanhcode_sable_physics_impl_rapier_Rapier3D_set
             translation,
         };
 
-        // if (info.static_mount.is_some()) {
-        //     let body = scene.rigid_body_set.get_mut(info.static_mount.unwrap()).unwrap();
-        //
-        //     if (info.fake_velocities.is_none()) {
-        //         body.set_position(isometry, true);
-        //     }
-        //
-        //     // body.set_next_kinematic_position(isometry);
-        //     scene.impulse_joint_set.remove_joints_attached_to_rigid_body(info.static_mount.unwrap());
-        // } else {
-        let collider = collider.unwrap();
-
-        collider.set_position_wrt_parent(isometry);
-        // }
+        if let Some(mount_handle) = info.static_mount {
+            let mut rb = sim_data.rigid_body_set.get_mut(mount_handle).expect("Kinematic mount body not found");
+            
+            // Wake up the kinematic body to ensure it's not sleeping
+            rb.wake_up(true);
+            
+            rb.set_next_kinematic_position(isometry);
+            
+            if let Some(velocities) = info.fake_velocities {
+                rb.set_linvel(velocities.linvel);
+                rb.set_angvel(velocities.angvel);
+            }
+        } else {
+            collider.unwrap().set_position_wrt_parent(isometry);
+        }
 
         info.center_of_mass = Some(DVec3::new(
             center_of_mass_arr[0],
