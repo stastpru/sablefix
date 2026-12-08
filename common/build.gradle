@@ -47,6 +47,9 @@ artifacts {
 
 dependencies {
     compileOnly "org.spongepowered:mixin:0.8.7"
+    compileOnly "org.ow2.asm:asm:9.6"
+    compileOnly "org.ow2.asm:asm-tree:9.6"
+    compileOnly "org.ow2.asm:asm-commons:9.6"
 
     // NeoForge bundles MixinExtras, which is used by common.
     compileOnly "io.github.llamalad7:mixinextras-common:0.5.3"
